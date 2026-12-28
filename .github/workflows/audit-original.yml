@@ -1,0 +1,69 @@
+name: Audit original BSensible layout
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/audit-original.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Capture homepage reference and staging
+        shell: bash
+        run: |
+          mkdir -p audit
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          out = Path('audit')
+          targets = {
+              'original': 'https://bsensible.com/',
+              'original-en': 'https://bsensible.com/en/',
+              'staging': 'https://terrykuo-cloud.github.io/bsensible-staging/'
+          }
+          report = []
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for name, url in targets.items():
+                  for viewport, size in [('desktop', {'width':1440,'height':1000}), ('mobile',{'width':390,'height':844})]:
+                      page = browser.new_page(viewport=size, device_scale_factor=1)
+                      prefix = out / (name+'-'+viewport)
+                      try:
+                          response = page.goto(url, wait_until='domcontentloaded', timeout=60000)
+                          page.wait_for_timeout(1500)
+                          page.screenshot(path=str(prefix)+'.png', full_page=True, animations='disabled', timeout=60000)
+                          Path(str(prefix)+'.html').write_text(page.content(),encoding='utf-8')
+                          info = page.evaluate("""() => ({
+                            title: document.title,
+                            url: location.href,
+                            styles: Array.from(document.querySelectorAll('link[rel=stylesheet]'), e=>e.href),
+                            scripts: Array.from(document.scripts).map(e=>e.src).filter(Boolean),
+                            images: Array.from(document.images, e=>({src:e.currentSrc||e.src,alt:e.alt})),
+                            sections: Array.from(document.querySelectorAll('header, main, section, footer, h1,h2,h3,h4,h5')).map(e=>({tag:e.tagName, text:(e.innerText||'').slice(0,160), rect:{width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}}))
+                          })""")
+                          Path(str(prefix)+'.json').write_text(json.dumps(info,ensure_ascii=False,indent=2),encoding='utf-8')
+                          report.append({'target':name,'viewport':viewport,'status':response.status if response else None})
+                      except Exception as exc:
+                          report.append({'target':name,'viewport':viewport,'error':str(exc)})
+                      finally:
+                          page.close()
+              browser.close()
+          (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bsensible-layout-audit
+          path: audit/
+          retention-days: 7
