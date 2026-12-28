@@ -1,0 +1,11 @@
+/* fonts */
+/* add the fonts into assets/fonts/ folder.
+/*
+@font-face {
+    font-family: 'Metropolis';
+    font-weight: 400;
+    font-style: normal;
+    src: url(../fonts/Metropolis-Regular.otf);
+    font-display: swap;
+}
+*/
