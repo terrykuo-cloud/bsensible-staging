@@ -1,0 +1,26 @@
+[
+  {
+    "path": "v04/media/home-video.mp4",
+    "success": false
+  },
+  {
+    "path": "v04/media/bugsecure.jpg",
+    "success": true
+  },
+  {
+    "path": "v04/media/traveller.jpg",
+    "success": true
+  },
+  {
+    "path": "v04/media/tencel.jpg",
+    "success": true
+  },
+  {
+    "path": "v04/media/blenis.jpg",
+    "success": true
+  },
+  {
+    "path": "v04/media/cotton.jpg",
+    "success": true
+  }
+]
