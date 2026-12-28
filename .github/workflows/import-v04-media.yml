@@ -1,0 +1,32 @@
+name: Localize v0.4 original media
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-v04-media.yml'
+      - 'v04/media-manifest.json'
+      - 'scripts/import-v04-media.py'
+permissions:
+  contents: write
+concurrency:
+  group: bsensible-v04-media
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and validate original media
+        run: python3 scripts/import-v04-media.py
+      - name: Commit successful downloads and update original references
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add v04/index.html v04/media-import-report.json
+          if [ -d v04/media ]; then git add v04/media/; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Localize v0.4 original media and record results"
+            git push origin HEAD:main
+          fi
