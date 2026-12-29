@@ -1,6 +1,6 @@
 # BSensible v0.4 全站移植清單
 
-首頁已由使用者確認可透過 GitHub Pages 開啟。以下網址由 v04/index.html 實際連結提取，並非完整網站地圖；子頁面尚未取得原始檔或復刻。
+首頁已由使用者確認可透過 GitHub Pages 開啟。以下網址由 v04/index.html 實際連結提取，並非完整網站地圖；NATURZINC 系列頁已部署，其他子頁面待取得原始檔。
 
 ## 商品頁（23）
 - [ ] https://bsensible.com/producte/llencol-naturzinc/
@@ -30,7 +30,7 @@
 ## 其他頁面（17）
 - [ ] https://bsensible.com/configura-el-teu-llit/
 - [ ] https://bsensible.com/la-teva-botiga-mes-propera/
-- [ ] https://bsensible.com/bsensible-naturzinc-amb-oxid-de-zinc/
+- [x] https://bsensible.com/bsensible-naturzinc-amb-oxid-de-zinc/ — v04/naturzinc/index.html（已上傳與首頁串接，完整視覺及影音仍待驗收）
 - [ ] https://bsensible.com/polaris/
 - [ ] https://bsensible.com/cosmetic/
 - [ ] https://bsensible.com/bugsecure/
